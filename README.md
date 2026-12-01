@@ -6,10 +6,6 @@
 
 Official repository for **When the Past Matters: FlashBack Memory for Precipitation Nowcasting**.
 
-**Yuhao Du, Boxiao Huang, Chengrong Wu, and Jiankai Zhang**
-
-[Paper](https://arxiv.org/abs/2606.16342) · [Code](https://github.com/duyhlzu/Flash-Back-Memory) · [OpenSTL](https://github.com/chengtan9907/OpenSTL)
-
 ## Overview
 
 Meteorologists often recall historical weather patterns that resemble the current situation when predicting how precipitation will evolve. Inspired by this process, we propose **FlashBack Memory (FB)**, a memory enhancement module for recurrent precipitation nowcasting models. FB maintains historical hidden states, retrieves relevant memories according to the current hidden state, and combines the recalled information with the current representation through a learnable fusion gate.
@@ -17,7 +13,7 @@ Meteorologists often recall historical weather patterns that resemble the curren
 We evaluate FB with **PredRNN, PredRNN++, MIM, MotionRNN, and PredRNN-V2** on **Shanghai2020, CIKM2017, and SEVIR**. The experiments examine prediction accuracy, structural similarity, heavy rainfall detection, and performance over longer forecast sequences.
 
 <p align="center">
-  <img src="results/architecture.png" alt="Structural comparison between a conventional ConvRNN and a ConvRNN enhanced with FlashBack Memory" width="540">
+  <img src="results/Fig1.png" alt="Structural comparison between a conventional ConvRNN and a ConvRNN enhanced with FlashBack Memory" width="540">
 </p>
 
 ### Main components
@@ -28,7 +24,7 @@ We evaluate FB with **PredRNN, PredRNN++, MIM, MotionRNN, and PredRNN-V2** on **
 - **Integration with multiple backbones.** FB is incorporated into the recurrent cells of five prediction architectures while retaining their backbone training workflows.
 
 <p align="center">
-  <img src="results/flashback_module.png" alt="FlashBack Memory pipeline from the paper, including memory retrieval, dynamic routing, and gated fusion" width="960">
+  <img src="results/Fig2.png" alt="FlashBack Memory pipeline from the paper, including memory retrieval, dynamic routing, and gated fusion" width="960">
 </p>
 
 ### Paper method and current implementation
