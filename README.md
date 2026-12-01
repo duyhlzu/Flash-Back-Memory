@@ -32,17 +32,17 @@
   <tr>
     <td align="center" width="33%">
       <sup>1</sup><br>
-      <img src="./assets/lzu-logo.png" height="75" alt="Lanzhou University"><br>
+      <img src="./assets/lzu.png" height="75" alt="Lanzhou University"><br>
       <b>Lanzhou University</b>
     </td>
     <td align="center" width="33%">
       <sup>2</sup><br>
-      <img src="./assets/duke-logo.svg" height="65" alt="Duke University"><br>
+      <img src="./assets/dku.png" height="65" alt="Duke University"><br>
       <b>Duke University</b>
     </td>
     <td align="center" width="33%">
       <sup>3</sup><br>
-      <img src="./assets/manchester-logo.png" height="65" alt="The University of Manchester"><br>
+      <img src="./assets/mcu.png" height="65" alt="The University of Manchester"><br>
       <b>The University of Manchester</b>
     </td>
   </tr>
