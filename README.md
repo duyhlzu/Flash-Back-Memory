@@ -90,120 +90,6 @@ Our implementation is based on [OpenSTL](https://github.com/chengtan9907/OpenSTL
 
 This package contains the five FB module files and the README assets. It is intended to be merged into a complete OpenSTL working tree. A complete reproduction also requires the radar dataloaders, processed data splits, experiment configurations, and any MotionRNN wrapper used in the experiments.
 
-### 1. Prepare OpenSTL
-
-Follow the official [installation instructions](https://openstl.readthedocs.io/en/latest/install.html) for your environment. Use the same OpenSTL version for the baseline and its FB counterpart. The import examples below follow the `OpenSTL-Lightning` layout.
-
-### 2. Add the FB modules
-
-Copy the following files into `openstl/modules/`:
-
-| Backbone | Module file | Recurrent classes |
-| :--- | :--- | :--- |
-| PredRNN | [predrnn_flashback.py](openstl/modules/predrnn_flashback.py) | `SpatioTemporalLSTMCell` |
-| PredRNN++ | [predrnnpp_flashback.py](openstl/modules/predrnnpp_flashback.py) | `CausalLSTMCell`, `GHU` |
-| MIM | [mim_flashback.py](openstl/modules/mim_flashback.py) | `MIMBlock`, `MIMN`; FB is attached to `MIMN` |
-| MotionRNN | [motionrnn_flashback.py](openstl/modules/motionrnn_flashback.py) | `MSpatioTemporalLSTMCell` |
-| PredRNN-V2 | [predrnnv2_flashback.py](openstl/modules/predrnnv2_flashback.py) | `SpatioTemporalLSTMCellv2` |
-
-Each file defines its own `FlashBackMemory` class. In the recurrent cells that use FB, the newly computed hidden state is refined using memory retrieval and then stored as a detached memory entry.
-
-### 3. Select the FB cells in the backbone models
-
-Copying the files into `openstl/modules/` does not automatically activate them. Replace the corresponding cell imports in the backbone model files with the imports below. These direct imports select the FB cells without changing unrelated module exports.
-
-```python
-# openstl/models/predrnn_model.py
-from openstl.modules.predrnn_flashback import SpatioTemporalLSTMCell
-
-# openstl/models/predrnnpp_model.py
-from openstl.modules.predrnnpp_flashback import CausalLSTMCell, GHU
-
-# openstl/models/mim_model.py
-# Retain the original first-layer ST-LSTM and select the supplied MIM blocks.
-from openstl.modules.predrnn_modules import SpatioTemporalLSTMCell
-from openstl.modules.mim_flashback import MIMBlock, MIMN
-
-# openstl/models/predrnnv2_model.py
-from openstl.modules.predrnnv2_flashback import SpatioTemporalLSTMCellv2
-```
-
-For MotionRNN, retain the working model/method wrapper from your experiment project and select the supplied cell in that wrapper:
-
-```python
-from openstl.modules.motionrnn_flashback import MSpatioTemporalLSTMCell
-```
-
-The MotionRNN cell file is not a complete model or training method. The original architecture is available from the [official MotionRNN repository](https://github.com/thuml/MotionRNN).
-
-Keep the corresponding backbone method identifiers, such as `PredRNN`, `PredRNNpp`, `MIM`, and `PredRNNv2`. A new `FlashBack` method name is not needed when using these existing model wrappers. Keep the OpenSTL training/API configuration; add dataset or method registration only if your radar dataset or MotionRNN wrapper has not already been registered in your checkout.
-
-### 4. Set the memory length and sequence boundaries
-
-The supplied cells instantiate FB with the default length of 30. To use a dataset-specific length, pass `max_memory_size` explicitly at the existing construction site in each FB-enabled cell:
-
-```python
-# Shanghai2020 and CIKM2017: Table I uses 10; SEVIR uses 15.
-self.flashback_memory = FlashBackMemory(
-    num_hidden, height, width, max_memory_size=10
-)
-```
-
-Each FB instance stores its history in a Python list and does not clear it automatically between model calls. For independent radar sequences, place the following at the start of the backbone model's `forward`, before the time-step loop, so memory cannot mix unrelated samples or training/validation/test batches:
-
-```python
-for module in self.modules():
-    fb = getattr(module, "flashback_memory", None)
-    if fb is not None:
-        fb.memory.clear()
-        fb.batch_size = None
-```
-
-Preserve memory during the time-step loop of a sequence. Batch-size padding or truncation in the module aligns tensor shapes; it does not establish correspondence between different samples.
-
-## Train and Test
-
-Use the existing OpenSTL backbone configuration and your registered radar dataset. Adjust the input/output lengths, preprocessing, and training settings to the dataset described below.
-
-The commands are templates: replace `DATASET_NAME` and `CONFIG_FILE` with the actual registered dataset key and configuration path in your OpenSTL project.
-
-```bash
-DATASET_NAME="your_registered_radar_dataset"
-CONFIG_FILE="path/to/your_existing_backbone_config.py"
-EXPERIMENT_NAME="radar_PredRNN_FB"
-EPOCHS=100  # Use 200 for Shanghai2020.
-
-# Train with the selected FB cells.
-python tools/train.py \
-  -d "$DATASET_NAME" \
-  -c "$CONFIG_FILE" \
-  --epoch "$EPOCHS" \
-  --batch_size 16 \
-  --lr 3e-4 \
-  --overwrite \
-  --ex_name "$EXPERIMENT_NAME"
-
-# Test the saved experiment using the same dataset and configuration.
-python tools/test.py \
-  -d "$DATASET_NAME" \
-  -c "$CONFIG_FILE" \
-  --ex_name "$EXPERIMENT_NAME"
-```
-
-Use distinct experiment names and separate baseline/FB model imports for comparisons. For additional options, checkpoint selection, and distributed execution, see [OpenSTL Getting Started](https://openstl.readthedocs.io/en/latest/get_started.html).
-
-### Dataset and training settings reported in the paper
-
-All three datasets are downsampled to **64 × 64** with bilinear interpolation. The splits and time sampling below describe the processed subsets used in this study.
-
-| Dataset | Input → Prediction | Processed training / evaluation samples | Temporal sampling | Epochs | Patch size | Batch size | Learning rate | Maximum memory length |
-| :--- | :---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| Shanghai2020 | 10 → 10 | 15,000 / 5,133 (test) | 6 min for inputs; 12 min for targets | 200 | 4 | 16 | 0.0003 | 10 |
-| CIKM2017 | 5 → 10 | 9,000 / 1,000 (validation) | 6 min; 0.5 km radar level | 100 | 4 | 16 | 0.0003 | 10 |
-| SEVIR | 10 → 15 | 12,000 / 3,000 (test) | 10 min in the processed sequences | 100 | 4 | 16 | 0.0003 | 15 |
-
-Match the paper's filtering, splits, intensity preprocessing, and metric scaling when comparing results. The standard OpenSTL dataset defaults alone do not specify these study-specific subsets.
-
 ## Quantitative Results
 
 The following values are transcribed from **Tables II–IV of the supplied arXiv v1 paper**. Lower MSE/MAE and higher SSIM/CSI indicate better performance. Bold metric values mark the best result in each displayed table; bold model names identify FB variants. `PredRNNpp` denotes PredRNN++. Improvements vary by backbone and metric.
@@ -285,16 +171,6 @@ The following values are transcribed from **Tables II–IV of the supplied arXiv
 | **MIM + FB** | 38.93M | 0.232T | 58.1526 | 215.574 | 0.6758 | 0.4185 | 0.3616 | 0.3040 |
 | **MotionRNN + FB** | 28.092M | 0.169T | 52.5389 | 199.990 | 0.6996 | 0.4521 | **0.3902** | **0.3271** |
 | **PredRNN-V2 + FB** | 25.03M | 0.154T | 56.1824 | 230.289 | 0.6300 | 0.3983 | 0.3318 | 0.2611 |
-
-For SEVIR, the paper reports the SwinLSTM-B variant because of computational resource limitations; this is the `SwinLSTM*` row above.
-
-### CSI over the forecast sequence
-
-<p align="center">
-  <img src="results/csi_comparison.png" alt="CSI metrics over forecast lead times for five backbones, with and without FB, on three datasets" width="1080">
-</p>
-
-Figure 4 from the paper. Rows (a), (b), and (c) correspond to Shanghai2020, SEVIR, and CIKM2017, respectively. Blue denotes the baseline and red denotes the FB variant.
 
 ## Datasets
 
