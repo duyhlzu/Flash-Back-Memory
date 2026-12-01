@@ -16,32 +16,28 @@
   Official repository for <b>When the Past Matters: FlashBack Memory for Precipitation Nowcasting</b>.
 </p>
 
+
 <p align="center">
-  Yuhao Du<sup>1</sup>, 
-  Boxiao Huang<sup>2</sup>, 
-  Chengrong Wu<sup>3</sup>, 
-  Jiankai Zhang<sup>1</sup>
+  <b>
+    Yuhao Du<sup>1</sup>,
+    Boxiao Huang<sup>2</sup>,
+    Chengrong Wu<sup>3</sup>,
+    Jiankai Zhang<sup>1</sup>
+  </b>
 </p>
 
-<table align="center" border="0">
-  <tr>
-    <td align="center" width="33%">
-      <sup>1</sup><br>
-      <img src="./assets/lzu.png" height="75" alt="Lanzhou University"><br>
-      <b>Lanzhou University</b>
-    </td>
-    <td align="center" width="33%">
-      <sup>2</sup><br>
-      <img src="./assets/dku.png" height="65" alt="Duke University"><br>
-      <b>Duke University</b>
-    </td>
-    <td align="center" width="33%">
-      <sup>3</sup><br>
-      <img src="./assets/mcu.png" height="65" alt="The University of Manchester"><br>
-      <b>The University of Manchester</b>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <sub>This work was conducted through a collaboration among</sub>
+</p>
+
+<p align="center">
+  <sup>1</sup><img src="./assets/lzu.png" height="22" alt="Lanzhou University" align="middle"> LZU
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <sup>2</sup><img src="./assets/dku.png" height="22" alt="Duke University" align="middle"> Duke
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <sup>3</sup><img src="./assets/mcu.png" height="22" alt="The University of Manchester" align="middle"> Manchester
+</p>
+
 
 ## Overview
 
