@@ -1,4 +1,3 @@
-
 <h1 align="center">When the Past Matters: FlashBack Memory for Precipitation Nowcasting</h1>
 
 <p align="center">
@@ -17,16 +16,12 @@
   Official repository for <b>When the Past Matters: FlashBack Memory for Precipitation Nowcasting</b>.
 </p>
 
-<br>
-
-<h3 align="center">
+<p align="center">
   Yuhao Du<sup>1</sup>, 
   Boxiao Huang<sup>2</sup>, 
   Chengrong Wu<sup>3</sup>, 
   Jiankai Zhang<sup>1</sup>
-</h3>
-
-<br>
+</p>
 
 <table align="center" border="0">
   <tr>
@@ -47,9 +42,6 @@
     </td>
   </tr>
 </table>
-
-<br>
-
 
 ## Overview
 
@@ -78,17 +70,101 @@ The following panels are extracted from Figure 3 of the paper. Rows labeled `Pre
 
 | Shanghai2020: case (a) | Shanghai2020: case (b) |
 | :---: | :---: |
-| <img src="results/shanghai2020_case_a.png" alt="Shanghai2020 case a: observations, truth, predictions, and absolute errors" width="450"> | <img src="results/shanghai2020_case_b.png" alt="Shanghai2020 case b: comparison of prediction errors before and after adding FB" width="450"> |
+| <img src="results/case_1.png" alt="Shanghai2020 case a: observations, truth, predictions, and absolute errors" width="450"> | <img src="results/case_2.png" alt="Shanghai2020 case b: comparison of prediction errors before and after adding FB" width="450"> |
 
 | CIKM2017: case (c) | SEVIR: case (d) |
 | :---: | :---: |
-| <img src="results/cikm2017_case.png" alt="CIKM2017 precipitation prediction and error comparison" width="450"> | <img src="results/sevir_case.png" alt="SEVIR long-sequence precipitation prediction and error comparison" width="450"> |
+| <img src="results/case_3.png" alt="CIKM2017 precipitation prediction and error comparison" width="450"> | <img src="results/case_4.png" alt="SEVIR long-sequence precipitation prediction and error comparison" width="450"> |
+
 
 ## Get Started
 
-Our implementation is based on [OpenSTL](https://github.com/chengtan9907/OpenSTL). The core FB files belong under **`openstl/modules/`**. Use the corresponding OpenSTL backbone configurations, training methods, dataset interfaces, and training/testing entry points.
+Our implementation is based on [OpenSTL](https://github.com/chengtan9907/OpenSTL). FlashBack Memory (FB) is designed as a plug-and-play memory enhancement module for recurrent spatiotemporal prediction models. Instead of introducing an entirely new training framework, we integrate FB by replacing the corresponding backbone module implementations in OpenSTL while retaining the original training pipeline.
 
-This package contains the five FB module files and the README assets. It is intended to be merged into a complete OpenSTL working tree. A complete reproduction also requires the radar dataloaders, processed data splits, experiment configurations, and any MotionRNN wrapper used in the experiments.
+### 1. Environment Setup
+
+First, clone the OpenSTL repository and install its dependencies following the official instructions.
+
+```bash
+git clone https://github.com/chengtan9907/OpenSTL.git
+cd OpenSTL
+```
+
+### 2. Integrate FlashBack Memory
+
+Copy the corresponding FB implementation files from this repository into the `openstl/modules/` directory of OpenSTL, replacing the original backbone module files.
+
+The mapping between FB implementations and the original OpenSTL modules is as follows:
+
+| FB implementation | Original OpenSTL module |
+| :--- | :--- |
+| `predrnn_flashback.py` | `predrnn_modules.py` |
+| `predrnnpp_flashback.py` | `predrnnpp_modules.py` |
+| `mim_flashback.py` | `mim_modules.py` |
+| `predrnnv2_flashback.py` | `predrnnv2_modules.py` |
+| `motionrnn_flashback.py` | `motionrnn_modules.py` |
+
+For example, to integrate PredRNN with FB:
+
+```bash
+cp /path/to/Flash-Back-Memory/openstl/modules/predrnn_flashback.py \
+   openstl/modules/predrnn_modules.py
+```
+
+Repeat the same procedure for the other supported backbones.
+
+**Note:** The original OpenSTL training methods, model wrappers, dataset interfaces, and training scripts can be retained for the four standard backbones (PredRNN, PredRNN++, MIM, and PredRNN-V2). No additional FB-specific training method or API implementation is required.
+
+### 3. Additional Integration for MotionRNN
+
+Since MotionRNN is not included in the standard OpenSTL implementation, we provide its corresponding implementation and integration files.
+
+To enable MotionRNN with FB, the following additional files need to be integrated:
+
+- `openstl/modules/motionrnn_flashback.py`: FB-enhanced MotionRNN recurrent module. Rename it to `motionrnn_modules.py` in OpenSTL.
+- `openstl/modules/layers/MotionGRU.py`: MotionGRU and its associated motion modeling operations.
+- `openstl/methods/motionrnn.py`: MotionRNN training method.
+- `openstl/models/motionrnn_model.py`: MotionRNN model architecture.
+
+The corresponding imports should also be registered in the relevant `__init__.py` files under `openstl/modules/`, `openstl/modules/layers/`, `openstl/methods/`, and `openstl/models/`.
+
+### 4. Configuration
+
+Use the original OpenSTL configuration files for the corresponding backbone and dataset. The FB module does not require a separate training framework or a new experiment API.
+
+You can adjust the standard training hyperparameters, such as the number of epochs, batch size, learning rate, and scheduled sampling settings, according to your experimental setup.
+
+### 5. Train
+
+After integrating the FB modules, you can train the corresponding models using the standard OpenSTL training entry point.
+
+For example:
+
+```bash
+# Moving MNIST
+python tools/train.py -d mmnist --epoch 600 \
+    -c configs/mmnist/PredRNN.py --ex_name mmnist_PredRNN_FB
+
+# TaxiBJ
+python tools/train.py -d taxibj --epoch 200 \
+    -c configs/taxibj/PredRNN.py --ex_name taxibj_PredRNN_FB
+
+# WeatherBench
+python tools/train.py --gpus 0 1 2 3 -d weather --epoch 100 \
+    -c configs/weather/PredRNN.py --ex_name weather_PredRNN_FB
+```
+
+Replace the configuration file with the corresponding backbone configuration when running PredRNN++, MIM, PredRNN-V2, or MotionRNN.
+
+**Important:** The configuration paths above are illustrative and should match the actual configuration filenames in your OpenSTL installation.
+
+### 6. Evaluation
+
+Evaluation follows the original OpenSTL testing pipeline. Use the trained checkpoints and the corresponding dataset configurations to evaluate the prediction performance.
+
+The evaluation metrics include MSE, MAE, SSIM, and CSI at different precipitation thresholds, following the experimental protocols described in our paper.
+
+
 
 ## Quantitative Results
 
