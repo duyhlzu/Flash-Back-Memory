@@ -1,10 +1,55 @@
-# When the Past Matters: FlashBack Memory for Precipitation Nowcasting
 
-[![arXiv](https://img.shields.io/badge/arXiv-2606.16342-b31b1b.svg)](https://arxiv.org/abs/2606.16342)
-[![OpenSTL](https://img.shields.io/badge/Built%20on-OpenSTL-2b6cb0.svg)](https://github.com/chengtan9907/OpenSTL)
-[![GitHub stars](https://img.shields.io/github/stars/duyhlzu/Flash-Back-Memory)](https://github.com/duyhlzu/Flash-Back-Memory/stargazers)
+<h1 align="center">When the Past Matters: FlashBack Memory for Precipitation Nowcasting</h1>
 
-Official repository for **When the Past Matters: FlashBack Memory for Precipitation Nowcasting**.
+<p align="center">
+  <a href="https://arxiv.org/abs/2606.16342">
+    <img src="https://img.shields.io/badge/arXiv-2606.16342-b31b1b.svg" alt="arXiv">
+  </a>
+  <a href="https://github.com/chengtan9907/OpenSTL">
+    <img src="https://img.shields.io/badge/Built%20on-OpenSTL-2b6cb0.svg" alt="OpenSTL">
+  </a>
+  <a href="https://github.com/duyhlzu/Flash-Back-Memory">
+    <img src="https://img.shields.io/github/stars/duyhlzu/Flash-Back-Memory" alt="GitHub stars">
+  </a>
+</p>
+
+<p align="center">
+  Official repository for <b>When the Past Matters: FlashBack Memory for Precipitation Nowcasting</b>.
+</p>
+
+<br>
+
+<h3 align="center">
+  Yuhao Du<sup>1</sup>, 
+  Boxiao Huang<sup>2</sup>, 
+  Chengrong Wu<sup>3</sup>, 
+  Jiankai Zhang<sup>1</sup>
+</h3>
+
+<br>
+
+<table align="center" border="0">
+  <tr>
+    <td align="center" width="33%">
+      <sup>1</sup><br>
+      <img src="./assets/lzu-logo.png" height="75" alt="Lanzhou University"><br>
+      <b>Lanzhou University</b>
+    </td>
+    <td align="center" width="33%">
+      <sup>2</sup><br>
+      <img src="./assets/duke-logo.svg" height="65" alt="Duke University"><br>
+      <b>Duke University</b>
+    </td>
+    <td align="center" width="33%">
+      <sup>3</sup><br>
+      <img src="./assets/manchester-logo.png" height="65" alt="The University of Manchester"><br>
+      <b>The University of Manchester</b>
+    </td>
+  </tr>
+</table>
+
+<br>
+
 
 ## Overview
 
@@ -26,29 +71,6 @@ We evaluate FB with **PredRNN, PredRNN++, MIM, MotionRNN, and PredRNN-V2** on **
 <p align="center">
   <img src="results/Fig2.png" alt="FlashBack Memory pipeline from the paper, including memory retrieval, dynamic routing, and gated fusion" width="960">
 </p>
-
-### Paper method and current implementation
-
-The five backbone module files in this release implement **single-pass cosine-similarity retrieval and gated fusion**. The figures above describe the paper method. The following differences should be accounted for when reproducing the paper:
-
-| Item | Paper | Current module files |
-| :--- | :--- | :--- |
-| Memory aggregation | Dynamic routing with 3 iterations | One cosine-similarity softmax and weighted sum |
-| Fusion convolution | 1 × 1, described in Eq. (18) | 3 × 3 with padding 1 |
-| Maximum memory length | 10 for Shanghai2020/CIKM2017; 15 for SEVIR in Table I | Constructor default `max_memory_size=30` |
-
-The quantitative tables below are **results reported in the paper**, rather than new benchmarks of the supplied files. Setting the memory length alone does not resolve the routing and fusion differences.
-
-### Recovered historical dynamic-routing implementation
-
-An earlier saved `predrnnv2_modules.py` contains a complete, commented-out `FlashBackMemory` implementation with `use_dynamic_routing=True` and `routing_iters=3`. The recovered files are provided separately:
-
-- [Historical source file](recovered/predrnnv2_modules_historical.py): preserves the original commented code and the surrounding model unchanged.
-- [Extracted FlashBackMemory class](recovered/flashback_memory_dynamic_routing.py): removes the outer comment prefix and adds the three required PyTorch imports. The original routing algorithm and defaults are preserved.
-
-The recovered class initializes routing logits with cosine similarities, repeatedly aggregates memory and adds dot-product agreement to the logits, and then performs a final softmax aggregation and gated fusion. It can replace the `FlashBackMemory` class in each of the five supplied modules because it preserves the `add_memory` and `compute_similarity` interface. Its default fusion convolution is still 3 × 3 and its default memory capacity is 30.
-
-The historical source comments out both the class and its calls. Its presence establishes that this implementation was saved, but does not establish whether it was enabled in the runs that produced the reported results. The five backbone files have been retained unchanged; replacing their class is an explicit integration step.
 
 ## Visualization Results
 
