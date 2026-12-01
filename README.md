@@ -35,7 +35,7 @@
   &nbsp;&nbsp;&nbsp;&nbsp;
   <sup>2</sup><img src="./assets/dku.png" height="22" alt="Duke University" align="middle"> Duke
   &nbsp;&nbsp;&nbsp;&nbsp;
-  <sup>3</sup><img src="./assets/mcu.png" height="22" alt="The University of Manchester" align="middle"> Manchester
+  <sup>3</sup><img src="./assets/mcu.png" height="22" alt="The University of Manchester" align="middle"> UoM
 </p>
 
 
